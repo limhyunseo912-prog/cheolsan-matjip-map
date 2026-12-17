@@ -304,6 +304,21 @@ li.in{background:linear-gradient(90deg,transparent,var(--soft) 12%)}
 .picks .main.go{animation:callme 1.3s ease-in-out infinite;box-shadow:0 0 0 0 rgba(255,225,77,.9)}
 @keyframes callme{50%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(255,225,77,0)}}
 .talk .hint{display:block;margin-top:10px;font-size:16px;font-weight:700;color:#5A6B00}
+/* 오프닝 단계 표시 */
+.ostep{position:absolute;right:22px;top:-20px;display:flex;gap:6px}.ostep span{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:5px 11px 4px;font:700 13px/1 "Pretendard Variable",Pretendard,sans-serif;color:#8A8F86}.ostep span.done{color:var(--ink)}.ostep span.on{background:var(--ink);color:#fff}
+.picks .ghost{min-height:42px;padding:0 16px;border-radius:21px;border:2px solid var(--rule);background:#fff;font-weight:700;font-size:15px}
+#tourbtn{min-height:38px;padding:0 12px;border-radius:19px;border:2px solid #fff;font-weight:600;font-size:14px;margin-right:4px}
+/* 사용법 안내 */
+#coach{position:fixed;inset:0;z-index:90}
+#coach .hole{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(10,20,14,.58),0 0 0 4px #FFE14D;transition:left 380ms var(--out),top 380ms var(--out),width 380ms var(--out),height 380ms var(--out);pointer-events:none}
+#coach .bubble{position:fixed;display:flex;gap:12px;align-items:flex-start;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:16px;box-shadow:0 12px 0 rgba(0,0,0,.18);transition:left 380ms var(--out),top 380ms var(--out)}
+#coach .face{width:64px;height:64px;border-width:3px;flex:none;box-shadow:none}
+#coach .bx{min-width:0;flex:1}#coach .bx b{display:flex;justify-content:space-between;font:400 19px/1.2 var(--sign);margin-bottom:6px}#coach .bx b em{font:700 13px/1.6 "Pretendard Variable",Pretendard,sans-serif;font-style:normal;color:#8A8F86}
+#coach .bx p{margin:0;font-size:16.5px;line-height:1.55;font-weight:600}
+#coach .bar{display:flex;gap:4px;margin:12px 0 10px}#coach .bar i{flex:1;height:5px;border-radius:3px;background:#E3E6DE}#coach .bar i.on{background:#F2C230}
+#coach .bt{display:flex;gap:6px;justify-content:flex-end}#coach .bt button{min-height:42px;padding:0 16px;border-radius:21px;font-weight:700;font-size:15px;border:2px solid var(--rule);background:#fff}#coach .bt .next{background:var(--ink);color:#fff;border-color:var(--ink)}#coach .bt .skip{margin-right:auto;border:0;color:#6B716A;padding:0 6px}
+@media(max-width:860px){.ostep{display:none}#coach .face{width:46px;height:46px}#coach .bx p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#coach .hole,#coach .bubble{transition:none}}
 </style>
 </head>
 <body>
@@ -327,7 +342,7 @@ li.in{background:linear-gradient(90deg,transparent,var(--soft) 12%)}
 <a class="osm ui" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">지도 자료 © OpenStreetMap</a>
 <button class="guide ui" type="button" id="guide" aria-label="먹탐이에게 물어보기"><span class="face">나</span><span class="say">뭐 먹을지 물어봐!</span></button>
 <section class="chat" id="chat" role="dialog" aria-label="먹탐이에게 물어보기" hidden>
-  <header><span class="face">나</span><div><b>먹탐이</b><small>철산역 음식에 대해 물어보세요</small></div><button type="button" id="again">오프닝</button><button type="button" id="cx" aria-label="대화 닫기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
+  <header><span class="face">나</span><div><b>먹탐이</b><small>철산역 음식에 대해 물어보세요</small></div><button type="button" id="again">오프닝</button><button type="button" id="tourbtn">사용법</button><button type="button" id="cx" aria-label="대화 닫기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
   <div class="log" id="log" role="log" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
   <form id="askf"><label class="sr" for="askq">질문</label><input id="askq" name="ask" autocomplete="off" placeholder="예: 만 원으로 먹을 수 있는 곳" enterkeyhint="send"><button class="btn" type="submit">묻기</button></form>
@@ -336,7 +351,7 @@ li.in{background:linear-gradient(90deg,transparent,var(--soft) 12%)}
 <section class="open" id="open" role="dialog" aria-modal="true" aria-label="철산역 맛집 안내도 오프닝" hidden>
   <div class="title"><b aria-hidden="true">747</b><strong>철산역 맛집 안내도</strong></div>
   <button type="button" class="skipit" id="skipit">건너뛰기</button>
-  <div class="talk"><span class="who">먹탐이</span><p id="line" aria-live="polite"></p><div class="picks" id="picks"></div></div>
+  <div class="talk"><span class="who">먹탐이</span><div class="ostep" id="ostep"></div><p id="line" aria-live="polite"></p><div class="picks" id="picks"></div></div>
 </section>
 <section class="shop" id="shop" role="dialog" aria-modal="true" aria-labelledby="sname">
   <button class="x" type="button" id="x" aria-label="지도로 돌아가기"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -914,29 +929,63 @@ const chips=()=>$("#chips").innerHTML=ASKS.map(t=>`<button type="button">${t}</b
 const cards=(a)=>`<div class="hits">${a.ids.map(i=>byId[i]).map(s=>`<button type="button" data-id="${s.id}" style="--c:${CATS[s.c]}"><i>${hero(s)?`<img src="${hero(s)}" alt="">`:g(D[s.m[0][2]])}</i><span><b>${s.n}</b><small><span class="star">★</span> ${rt(s)}&ensp;${s.dist}m${s.menu.length&&s.id!==755307114?`&ensp;한 명 약 ${won(each(s,a.n||2))}`:""}</small></span></button>`).join("")}${a.course>=0?`<button type="button" data-course="${a.course}" style="--c:#6B3FA0"><i></i><span><b>지도에서 코스 보기</b></span></button>`:""}</div>`;
 function talk(t,who="me",extra=""){const l=$("#log"),p=document.createElement("p");p.className=who;p.textContent=t;l.append(p);if(extra)l.insertAdjacentHTML("beforeend",extra);l.scrollTo({top:who==="me"?p.offsetTop-l.offsetTop-12:l.scrollHeight,behavior:reduce?"auto":"smooth"})}
 function ask(t){t=t.trim();if(!t)return;talk(t,"you");const a=answer(t);setTimeout(()=>talk(a.t,"me",a.ids.length?cards(a):""),reduce?0:260)}
-$("#guide").onclick=()=>chat(true);$("#cx").onclick=()=>{chat(false);$("#guide").focus({preventScroll:true})};$("#again").onclick=()=>{chat(false);opening()};$("#chips").onclick=e=>{const b=e.target.closest("button");if(b)ask(b.textContent)};
+$("#guide").onclick=()=>chat(true);$("#cx").onclick=()=>{chat(false);$("#guide").focus({preventScroll:true})};$("#again").onclick=()=>{chat(false);opening()};$("#tourbtn")&&($("#tourbtn").onclick=()=>{chat(false);tour()});$("#chips").onclick=e=>{const b=e.target.closest("button");if(b)ask(b.textContent)};
 $("#askf").onsubmit=e=>{e.preventDefault();ask($("#askq").value);$("#askq").value=""};
 $("#log").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;if(b.dataset.id)return openShop(+b.dataset.id);chat(false);mode(true);if(course!==+b.dataset.course)$(`#courses [data-i="${b.dataset.course}"]`).click()};
 
 /* ───── 오프닝 ───── 대사를 바꾸려면 LINES만 고치면 됨 */
-const LINES=["안녕! 나는 철산역 맛집을 찾아다니는 먹탐이야.","철산역 둘레에는 국밥부터 화덕피자, 갓 구운 베이글까지 먹을 곳이 정말 많아.","그런데 막상 고르려면 별점 따로, 메뉴 따로, 가격 따로 찾아봐야 해서 꽤 번거롭지?",`그래서 내가 ${S.length}곳의 별점과 실제 후기, 메뉴와 예상 가격을 이 지도 한 장에 모았어.`,`가게를 누르면 내가 걸어가서 안을 보여 줄게. 어디 갈지 모르겠으면 추천 코스 ${COURSES.length}개 중에 골라 봐!`,"자, 출발하기 전에 먹고 싶은 게 있으면 물어봐."],SHOTS=[0,1,4,2,5,3];
+const LINES=["안녕! 나는 철산역 맛집을 찾아다니는 먹탐이야.",`철산역 둘레에는 국밥부터 화덕피자, 갓 구운 베이글까지 맛집이 ${S.length}곳이나 있어. 별점, 실제 후기, 메뉴와 가격을 이 지도 한 장에 모았어.`,"이제 지도 위에서 쓰는 법을 하나씩 보여 줄게. 1분이면 끝나! 궁금한 게 있으면 지금 물어봐도 돼."],SHOTS=[0,1,4];
 /* 처음 볼 때는 끝까지 보고, 두 번째부터 건너뛰기가 나옴 */
 const seen=()=>{try{return localStorage.getItem("cheolsan-opening")==="1"}catch{return false}};
 let typing=0,openStep=0;
 function type(t,done){clearInterval(typing);const p=$("#line");p.setAttribute("aria-label",t);if(reduce){p.textContent=t;return done?.()}let i=0;p.textContent="";typing=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(typing);typing=0;done?.()}},26)}
-function scene(n){openStep=n;$("#open").classList.toggle("on2",n>0);R3?.shot(SHOTS[n],n?1500:0);const last=n===LINES.length-1;
- $("#picks").innerHTML=last?'<small class="hint" id="gohint" hidden>궁금한 걸 다 물어봤으면 오른쪽 아래 「지도 열고 출발!」을 눌러 줘.</small>'+["별점 제일 높은 곳은?","만 원으로 뭐 먹지?","매콤한 거 있어?"].map(t=>`<button type="button" data-q="1">${t}</button>`).join("")+'<form class="oq" id="oq"><input id="oqi" autocomplete="off" placeholder="직접 물어봐도 돼요. 예: 떡볶이 파는 곳" aria-label="먹탐이에게 물어보기"><button type="submit">묻기</button></form><button type="button" class="main" data-go="1">지도 열고 출발!</button>':'<button type="button" class="main" data-next="1">다음</button>';type(LINES[n]);$("#picks .main").focus({preventScroll:true})}
+function scene(n){openStep=n;$("#ostep").innerHTML=["인사","지도 소개","사용법","출발"].map((t,i)=>`<span class="${i===Math.min(n,2)?"on":i<n?"done":""}">${i+1} ${t}</span>`).join("");$("#open").classList.toggle("on2",n>0);R3?.shot(SHOTS[n],n?1500:0);const last=n===LINES.length-1;
+ $("#picks").innerHTML=last?'<small class="hint" id="gohint" hidden>다 물어봤으면 오른쪽 아래 「사용법 보기」를 눌러 줘. 지도 위에서 하나씩 알려 줄게!</small>'+["별점 제일 높은 곳은?","만 원으로 뭐 먹지?","매콤한 거 있어?"].map(t=>`<button type="button" data-q="1">${t}</button>`).join("")+'<form class="oq" id="oq"><input id="oqi" autocomplete="off" placeholder="직접 물어봐도 돼요. 예: 떡볶이 파는 곳" aria-label="먹탐이에게 물어보기"><button type="submit">묻기</button></form><button type="button" class="ghost" data-go="1">바로 출발</button><button type="button" class="main" data-tour="1">사용법 보기 →</button>':'<button type="button" class="main" data-next="1">다음</button>';type(LINES[n]);$("#picks .main").focus({preventScroll:true})}
 const unsplash=()=>{const s=$("#splash");if(s&&!s.classList.contains("bye")){s.classList.add("bye");setTimeout(()=>s.remove(),700)}};
+/* 먹탐이 사용법 안내: 화면 요소를 하나씩 밝혀 주며 설명 */
+let tourOn=false,tourNoWalk=false;
+const TOUR=[
+ {sel:"#cats",t:"맨 위 동그라미는 음식 종류야. 한식, 중식, 일식처럼 하나를 누르면 그 종류 가게만 지도에 남아. 다시 '전체'를 누르면 돌아와."},
+ {sel:".find",t:"가게 이름이나 메뉴로 찾을 수 있어. '떡볶이'를 치면 떡볶이를 파는 집만 보여 주고, 맞는 글자는 노랗게 표시돼."},
+ {sel:"#sort",t:"목록 순서는 여기서 바꿔. 별점 높은 순, 역에서 가까운 순, 가격 낮은 순으로 볼 수 있어."},
+ {sel:"#pick",t:"뭘 먹을지 도저히 못 고르겠으면 '오늘 뭐 먹지?'를 눌러 봐. 룰렛처럼 돌다가 한 곳을 골라 줘."},
+ {sel:"#bcourse",t:"'추천 코스'에는 상황별 코스가 15개 있어. 하나를 누르면 지도에 보라색 길이 그려지고, 내가 그 길을 직접 걸어가. 몇 명이 가면 얼마인지도 나와."},
+ {sel:"#shops",t:"목록이나 지도에서 가게를 누르면 내가 걸어가서 가게 화면을 열어 줘. 한번 열어 볼게!"},
+ {sel:"#shop .tabrow",open:1551854371,t:"가게 화면이야. '실제 사진', '실제 후기', '메뉴판', '영상', '거리뷰'를 누르면 카카오맵 사진과 후기, 가게 앞 모습까지 볼 수 있어. 아래로 내리면 화면이 크게 펼쳐져."},
+ {sel:"#shop .menu",msel:".tabs [data-k=order]",t:"오른쪽은 전체 메뉴야. ＋를 누르면 메뉴를 담을 수 있어.",mt:"휴대폰에서는 '메뉴 담기'를 누르면 전체 메뉴가 나와. ＋를 누르면 메뉴를 담을 수 있어."},
+ {sel:"#shop .calc",msel:".tabs [data-k=order]",mt:"메뉴 담기 화면 아래에서 인원수를 고르고 '예상 가격 보기'를 누르면, 담은 메뉴를 더해 모두 얼마인지, 한 명에 얼마인지 알려 줘.",t:"인원수를 고르고 '예상 가격 보기'를 누르면 담은 메뉴를 더해서 모두 얼마인지, 한 명에 얼마인지 알려 줘. 아무것도 안 담았으면 인원수에 맞게 내가 골라 줘."},
+ {sel:"#guide",close:1,t:"궁금한 게 생기면 언제든 나를 눌러. '만 원으로 뭐 먹지?', '매콤한 거', '철산역 몇 호선이야?'처럼 물어보면 대답해 줄게."},
+ {sel:"#walkt",t:"내가 걸어가는 게 기다리기 싫으면 이 버튼으로 걷기를 꺼. 그럼 가게 화면이 바로 열려."},
+ {sel:".zoom",t:"지도는 끌어서 움직이고, ＋ − 로 확대해. 길을 잃으면 '전체 보기'를 눌러."},
+ {sel:null,t:"이게 다야! 이 사용법은 나를 누른 뒤 '사용법' 버튼으로 언제든 다시 볼 수 있어. 자, 맛집 탐방 출발!"}
+];
+function tour(){if(tourOn)return;tourOn=true;tourNoWalk=true;let k=0;const c=document.createElement("div");c.id="coach";c.innerHTML='<div class="hole"></div><div class="bubble" role="dialog" aria-live="polite"><span class="face"></span><div class="bx"><b>먹탐이의 사용법 <em></em></b><p></p><div class="bar"></div><div class="bt"><button type="button" class="skip">그만 보기</button><button type="button" class="prev">이전</button><button type="button" class="next">다음</button></div></div></div>';document.body.append(c);
+ const fc=$("#guide .face");if(fc)c.querySelector(".face").style.backgroundImage=fc.style.backgroundImage;
+ const hole=c.querySelector(".hole"),bub=c.querySelector(".bubble");
+ const place=()=>{const st=TOUR[k],sl=narrow()&&st.msel?st.msel:st.sel,el=sl&&document.querySelector(sl),r=el&&el.getBoundingClientRect();
+  if(r&&r.width){const p=8;Object.assign(hole.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+p*2+"px",height:r.height+p*2+"px",opacity:1})}else Object.assign(hole.style,{left:innerWidth/2+"px",top:innerHeight/2+"px",width:"0px",height:"0px",opacity:1});
+  const bw=Math.min(440,innerWidth-24),bh=bub.offsetHeight||200;let x,y;
+  if(!r||!r.width){x=(innerWidth-bw)/2;y=(innerHeight-bh)/2}else{const below=r.bottom+14,above=r.top-14-bh,right=r.right+16,left=r.left-16-bw;
+   if(r.height>innerHeight*.5&&right+bw<innerWidth){x=right;y=Math.min(Math.max(12,r.top),innerHeight-bh-12)}else if(r.height>innerHeight*.5&&left>0){x=left;y=Math.min(Math.max(12,r.top),innerHeight-bh-12)}else if(below+bh<innerHeight-8){y=below;x=r.left+r.width/2-bw/2}else{y=Math.max(12,above);x=r.left+r.width/2-bw/2}}
+  bub.style.width=bw+"px";bub.style.left=Math.max(12,Math.min(innerWidth-bw-12,x))+"px";bub.style.top=y+"px"};
+ const show=()=>{const st=TOUR[k];if(st.open&&!$("#shop").classList.contains("show")){openShop(st.open);setTimeout(show,900);return}if(st.close&&$("#shop").classList.contains("show")){$("#x").click();setTimeout(show,500);return}
+  bub.querySelector("em").textContent=(k+1)+" / "+TOUR.length;bub.querySelector("p").textContent=narrow()&&st.mt?st.mt:st.t;bub.querySelector(".bar").innerHTML=TOUR.map((_,i)=>`<i class="${i<=k?"on":""}"></i>`).join("");
+  bub.querySelector(".prev").hidden=!k;bub.querySelector(".next").textContent=k===TOUR.length-1?"지도 열고 출발!":"다음";bub.querySelector(".skip").hidden=k===TOUR.length-1;
+  document.querySelector(st.sel||"body")?.scrollIntoView?.({block:"nearest"});place();setTimeout(place,450);setTimeout(place,900);bub.querySelector(".next").focus({preventScroll:true})};
+ const end=()=>{if($("#shop").classList.contains("show"))$("#x").click();c.remove();tourOn=false;tourNoWalk=false;removeEventListener("resize",place);try{localStorage.setItem("cheolsan-tour","1")}catch{}};
+ c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("skip"))return end();if(b.classList.contains("prev")){k=Math.max(0,k-1);if(k<6&&$("#shop").classList.contains("show"))$("#x").click();return setTimeout(show,k<6?400:0)}if(b.classList.contains("next")){if(k===TOUR.length-1)return end();k++;show()}});
+ addEventListener("keydown",function kd(e){if(!tourOn)return removeEventListener("keydown",kd);if(e.key==="Escape"){e.stopPropagation();end()}if(e.key==="ArrowRight")c.querySelector(".next").click();if(e.key==="ArrowLeft"&&k)c.querySelector(".prev").click()},true);
+ addEventListener("resize",place);show()}
 function opening(){setTimeout(unsplash,350);if(!R3)return document.body.classList.remove("intro");document.body.classList.add("intro");$$(".ui").forEach(x=>x.inert=true);const o=$("#open");o.hidden=false;o.classList.remove("bye");$("#skipit").hidden=!seen();R3.reset();scene(0)}
 function enter(){try{localStorage.setItem("cheolsan-opening","1")}catch{}clearInterval(typing);typing=0;const o=$("#open");o.classList.add("bye");setTimeout(()=>{o.hidden=true},reduce?0:400);R3?.begin();setTimeout(()=>{document.body.classList.remove("intro");$$(".ui").forEach(x=>x.inert=false)},reduce?0:1500)}
 $("#skipit").onclick=enter;
 $("#open").addEventListener("submit",e=>{e.preventDefault();const i=$("#oqi"),v=i.value.trim();if(!v)return;clearInterval(typing);typing=0;type(answer(v).t);i.value="";goHint()});
 function goHint(){const h=$("#gohint");if(h)h.hidden=false;$("#picks .main")?.classList.add("go")}
-$("#open").onclick=e=>{if(e.target.closest("#skipit,#oq"))return;const b=e.target.closest("button");if(b?.dataset.go)return enter();if(b?.dataset.q){clearInterval(typing);typing=0;type(answer(b.textContent).t);goHint();return}if(typing&&!b?.dataset.next||typing&&b){clearInterval(typing);typing=0;$("#line").textContent=LINES[openStep];return}if(b?.dataset.next)scene(openStep+1)};
+$("#open").onclick=e=>{if(e.target.closest("#skipit,#oq"))return;const b=e.target.closest("button");if(b?.dataset.go)return enter();if(b?.dataset.tour){enter();return setTimeout(tour,1700)}if(b?.dataset.q){clearInterval(typing);typing=0;type(answer(b.textContent).t);goHint();return}if(typing&&!b?.dataset.next||typing&&b){clearInterval(typing);typing=0;$("#line").textContent=LINES[openStep];return}if(b?.dataset.next)scene(openStep+1)};
 addEventListener("pointerdown",()=>{if(document.body.classList.contains("going"))R3?.hurry()},true);
 
 /* ───── 열고 닫기 ───── */
-const walkOn=()=>{try{return localStorage.getItem("cheolsan-walk")!=="0"}catch{return true}},walkUI=()=>{const b=$("#walkt");if(!b)return;const on=walkOn();b.setAttribute("aria-pressed",on);b.textContent=on?"먹탐이 걷기 켬":"걷기 없이 바로 보기"};
+const walkOn=()=>{if(tourNoWalk)return false;try{return localStorage.getItem("cheolsan-walk")!=="0"}catch{return true}},walkUI=()=>{const b=$("#walkt");if(!b)return;const on=walkOn();b.setAttribute("aria-pressed",on);b.textContent=on?"먹탐이 걷기 켬":"걷기 없이 바로 보기"};
 function openShop(id){const s=byId[id];if(!s||sel)return;chat(false);back=document.activeElement;sel=id;fill(s);shownSum=0;total(s,false);history.replaceState(null,"","#"+id);const pop=()=>{if(sel!==id)return;const e=$("#shop"),q=R3?R3.screen(id):[innerWidth/2,innerHeight/2],b=e.getBoundingClientRect();e.style.transformOrigin=`${q[0]-innerWidth/2+e.offsetWidth/2}px ${q[1]-innerHeight/2+e.offsetHeight/2}px`;document.body.classList.add("has");e.classList.add("show");$$(".ui,#world").forEach(x=>x.inert=true);$("#sname").focus({preventScroll:true});setTimeout(()=>sel===id&&$("#shop").classList.contains("show")&&R3?.pause(true),600)};if(R3&&!walkOn()){R3.focus?R3.focus(id,pop):pop()}else if(R3){const w=$("#walking");w.innerHTML=`${s.n}${/[가-힣]$/.test(s.n)&&(s.n.charCodeAt(s.n.length-1)-44032)%28&&(s.n.charCodeAt(s.n.length-1)-44032)%28!==8?"으로":"로"} 가는 중<small>화면을 누르면 바로 들어가요 · 아래 버튼으로 걷기를 끌 수 있어요</small>`;w.hidden=reduce;document.body.classList.add("going");let did=false;const arrive=()=>{if(did)return;did=true;w.hidden=true;document.body.classList.remove("going");pop()};R3.visit(id,arrive);setTimeout(arrive,13500)}else pop()}
 function closeShop(){if(!sel||!$("#shop").classList.contains("show"))return;sel=null;$$(".ui,#world").forEach(x=>x.inert=false);document.body.classList.remove("has");$("#shop").classList.remove("show");$("#media").innerHTML="";history.replaceState(null,"",location.pathname+location.search);if(back&&back.isConnected)back.focus({preventScroll:true});R3?.pause(false);R3?.back()}
 $("#x").onclick=closeShop;addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#open").hidden){if(seen())enter()}else if(document.body.classList.contains("going"))R3?.hurry();else if(!$("#chat").hidden)chat(false);else closeShop()}if(e.key==="Tab"&&sel){const f=[...$$("#shop button:not(:disabled),#shop a")],a=document.activeElement;if(e.shiftKey&&(a===f[0]||a.id==="sname")){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.at(-1)){e.preventDefault();f[0].focus()}}});
