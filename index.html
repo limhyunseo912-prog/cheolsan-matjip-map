@@ -847,10 +847,11 @@ function build3D(){
 /* ───── 도우미: 지도에 있는 자료로만 대답 ───── */
 const ASKS=["별점 제일 높은 곳은?","만 원으로 뭐 먹지?","매콤한 거 먹고 싶어","뜨끈한 국물 있어?","디저트 추천해 줘","둘이 갈 코스 있어?","아무거나 골라 줘"];
 const jo=(n,p,q)=>{const c=n.charCodeAt(n.length-1)-44032;return n+(c>=0&&c%28?p:q)};
+let DICT=null;
 function answer(raw){const q=raw.replace(/\s/g,"").toLowerCase(),has=r=>r.test(q),best=l=>[...l].sort((a,b)=>(b.r-a.r)||b.v-a.v),say=(t,l=[],x={})=>({t,ids:l.slice(0,3).map(s=>s.id),...x});
  if(!q)return say("궁금한 걸 적어 줘.");
  const food=/먹|메뉴|맛집|가격|얼마|추천|김밥|떡볶|피자|커피|카페|빵|국밥|라멘|초밥|고기|디저트|코스/.test(q);
- if(has(/철산역|철산동|광명/)&&has(/어디|위치|몇호선|무슨역|어떤곳|뭐있|소개/)||has(/몇호선|무슨노선/))return say(`철산역은 경기도 광명시 철산동에 있는 서울 지하철 7호선 역이야. 광명시청이 가까이 있고, 이 지도는 역에서 걸어갈 만한 거리(대부분 400m 안)의 맛집 ${S.length}곳을 모았어.`);
+ if(has(/철산역|철산동|광명/)&&!food||has(/몇호선|무슨노선/))return say(`철산역은 경기도 광명시 철산동에 있는 서울 지하철 7호선 역이야. 광명시청이 가까이 있고, 이 지도는 역에서 걸어갈 만한 거리(대부분 400m 안)의 맛집 ${S.length}곳을 모았어.`);
  if(!food&&has(/여기뭐|뭐하는|무슨사이트|이거뭐|이지도|무슨지도|뭐야이거|사이트|이앱/))return say(`여기는 철산역 둘레 맛집 ${S.length}곳을 3D 지도 한 장에 모은 안내도야. 별점, 실제 후기, 전체 메뉴, 인원수에 맞춘 예상 가격, 추천 코스 ${COURSES.length}개를 볼 수 있어. 수업 과제로 만든 지도라 가게와는 관계없어.`);
  if(!food&&has(/어떻게써|사용법|쓰는법|어떻게해|방법|도움말|기능/))return say("지도나 목록에서 가게를 누르면 내가 걸어가서 가게 화면을 열어 줘. 걷는 게 싫으면 왼쪽 아래 '먹탐이 걷기' 버튼을 꺼. 가게 화면에서 인원수를 고르고 '예상 가격 보기'를 누르면 총 가격이 나오고, '추천 코스'를 누르면 길이 보라색으로 그려져.");
  if(!food&&has(/누구|너는|이름|먹탐/))return say("나는 먹탐이! 철산역 맛집을 찾아다니는 탐구자야. 뭘 먹을지 고민되면 메뉴, 예산, 인원수를 말해 줘.");
@@ -869,8 +870,10 @@ function answer(raw){const q=raw.replace(/\s/g,"").toLowerCase(),has=r=>r.test(q
  let l=S,why=[],key=null;
  const cs=[["디저트",/디저트|빵|케이크|케익|달달|달콤|간식|베이글|파이|빙수/],["카페",/카페|커피|라떼/],["분식",/분식|떡볶이|김밥/],["한식",/한식|국밥|찌개/],["중식",/중식|중국|짜장|짬뽕|마라|훠궈|양꼬치/],["일식",/일식|일본|초밥|스시|라멘|돈까스|규카츠/],["양식",/양식|피자|파스타|스테이크|이탈리/]].find(c=>c[1].test(q));
  const J=/(은|는|이|가|을|를|도|로|으로|랑|하고|에서|파는|있는|되는|맛집|가게|집|곳)+$/;
- const word=raw.toLowerCase().split(/[\s,.?!]+/).map(w=>S.some(s=>s.find.includes(w))?w:w.replace(J,"")).filter(w=>w.length>1&&!/^(추천|어디|뭐|먹|싶|알려|골라|좋|제일|가장|근처|맛있|저렴|싼|별점|평점|높|가까|원|만원|천원|오늘|점심|저녁|아침|둘이|혼자|디저트|카페|한식|중식|일식|양식|분식|보여|국물|뜨끈|시원|건강|든든|있어|해줘|주라|줘|그럼|그냥|매운|매콤)/.test(w)&&!/\d/.test(w)).find(w=>S.some(s=>s.find.includes(w)));
- if(word){l=l.filter(s=>s.find.includes(word));key=m=>m[0].replace(/\s/g,"").toLowerCase().includes(word);why.push(`'${word}'`)}else if(cs){l=l.filter(s=>s.c===cs[0]);why.push(cs[0])}else{const md=[[/매운|매콤|얼큰|스트레스/,/매운|매콤|얼큰|마라/,"매콤한 메뉴"],[/국물|뜨끈|추운|추워|따뜻|해장/,/국밥|순대국|곰탕|찌개|우동|라멘|짬뽕|전골|어묵탕|만둣국/,"뜨끈한 국물"],[/시원|더운|더워|냉면/,/냉면|냉소바|냉라멘|물회|빙수|에이드/,"시원한 메뉴"],[/면요리|면이|국수|면먹/,/국수|라멘|우동|짜장|짬뽕|파스타|냉면|쫄면/,"면 요리"],[/건강|샐러드|다이어트|담백|가벼운/,/샐러드|두부|비빔밥|콩비지|곰탕/,"담백한 메뉴"],[/든든|배부|푸짐/,/국밥|덮밥|돈까스|무한리필|정식|세트/,"든든한 메뉴"],[/음료|마실|목말/,/에이드|라떼|아메리카노/,"마실 것"]].find(x=>x[0].test(q));if(md){key=m=>md[1].test(m[0]);l=l.filter(s=>s.menu.some(key));why.push(md[2])}}if(why.length||word||cs){}else if(has(/고기/)){l=l.filter(s=>/고기|양갈비|스테이크/.test(s.k+s.f));why.push("고기")}
+ let word=raw.toLowerCase().split(/[\s,.?!]+/).map(w=>S.some(s=>s.find.includes(w))?w:w.replace(J,"")).filter(w=>w.length>1&&!/^(철산|광명|맛집|추천|어디|뭐|먹|싶|알려|골라|좋|제일|가장|근처|맛있|저렴|싼|별점|평점|높|가까|원|만원|천원|오늘|점심|저녁|아침|둘이|혼자|디저트|카페|한식|중식|일식|양식|분식|보여|국물|뜨끈|시원|건강|든든|있어|해줘|주라|줘|그럼|그냥|매운|매콤)/.test(w)&&!/\d/.test(w)).find(w=>S.some(s=>s.find.includes(w)));
+ if(!word){if(!DICT){DICT=new Set();S.forEach(s=>s.menu.forEach(m=>(m[0].match(/[가-힣]{2,}/g)||[]).forEach(w=>{if(!/^(세트|정식|메뉴|한정|계절|별미|하절기|동절기|인분|런치|디너|모듬|오리지날|오리지널|추가|스페셜|미니|사이드|가족|어린이|초등학생|무한리필|목장세트)$/.test(w))DICT.add(w)})));["피자","파스타","김밥","떡볶이","라멘","초밥","돈까스","국밥","짜장","짬뽕","커피","라떼","베이글","빙수","케이크","양꼬치","마라탕","훠궈","스테이크","우동","냉면","순두부","두부","곰탕","빵","파이"].forEach(w=>DICT.add(w))}
+  const qq=raw.replace(/\s/g,"");word=[...DICT].filter(w=>qq.includes(w)&&S.some(s=>s.find.includes(w))).sort((x,y)=>y.length-x.length)[0]||null}
+ if(word){l=l.filter(s=>s.find.includes(word));{const SY={커피:/커피|아메리카노|라떼|에스프|콜드브루/,빵:/빵|베이글|파이|크로|소세지/,고기:/고기|갈비|양|등심|살치|수육|족발|불고기|제육|돈까스/};key=m=>SY[word]?SY[word].test(m[0]):m[0].replace(/\s/g,"").toLowerCase().includes(word)};why.push(`'${word}'`)}else if(cs){l=l.filter(s=>s.c===cs[0]);why.push(cs[0])}else{const md=[[/매운|매콤|얼큰|스트레스/,/매운|매콤|얼큰|마라/,"매콤한 메뉴"],[/국물|뜨끈|추운|추워|따뜻|해장/,/국밥|순대국|곰탕|찌개|우동|라멘|짬뽕|전골|어묵탕|만둣국/,"뜨끈한 국물"],[/시원|더운|더워|냉면/,/냉면|냉소바|냉라멘|물회|빙수|에이드/,"시원한 메뉴"],[/면요리|면이|국수|면먹/,/국수|라멘|우동|짜장|짬뽕|파스타|냉면|쫄면/,"면 요리"],[/건강|샐러드|다이어트|담백|가벼운/,/샐러드|두부|비빔밥|콩비지|곰탕/,"담백한 메뉴"],[/든든|배부|푸짐/,/국밥|덮밥|돈까스|무한리필|정식|세트/,"든든한 메뉴"],[/음료|마실|목말/,/에이드|라떼|아메리카노/,"마실 것"]].find(x=>x[0].test(q));if(md){key=m=>md[1].test(m[0]);l=l.filter(s=>s.menu.some(key));why.push(md[2])}}if(why.length||word||cs){}else if(has(/고기/)){l=l.filter(s=>/고기|양갈비|스테이크/.test(s.k+s.f));why.push("고기")}
  const n=has(/혼자|1명|한명/)?1:has(/셋|3명|세명/)?3:has(/넷|4명|네명|가족/)?4:2,ms=q.match(/(\d+)만(\d)?천?원?|(\d+)천원|(\d{4,6})원?|(이|삼|사|오)?만원/),cap=ms?(ms[1]?+ms[1]*1e4+(+ms[2]||0)*1e3:ms[3]?+ms[3]*1e3:ms[4]?+ms[4]:({이:2,삼:3,사:4,오:5}[ms[5]]||1)*1e4):0;
  if(cap){if(!cs&&!word)l=l.filter(s=>s.c!=="카페"&&s.c!=="디저트");l=l.filter(s=>s.menu.length&&s.id!==755307114&&each(s,n)<=cap);why.push(`한 명 ${won(cap)} 이하`)}else if(has(/싼|저렴|가성비|가격낮/)){l=[...l].filter(s=>s.menu.length&&s.id!==755307114).sort((a,b)=>each(a,n)-each(b,n));why.push("가격이 낮은 순서")}
  const near=has(/가까|근처|바로앞/),rnd=has(/아무|랜덤|골라/),top=has(/별점|평점|높|맛있|추천|최고|인기|유명|뭐먹|배고/);
@@ -878,8 +881,9 @@ function answer(raw){const q=raw.replace(/\s/g,"").toLowerCase(),has=r=>r.test(q
  if(!l.length)return say(`${why.join(", ")} 조건에 맞는 가게는 아직 못 찾았어. 조건을 조금 바꿔 볼래?`);
  if(rnd){const s=l[Math.random()*l.length|0];return say(`오늘은 ${s.n} 어때? ${s.f}.`,[s])}
  if(near){l=[...l].sort((a,b)=>a.dist-b.dist);why.push("역에서 가까운 순서")}else if(!/낮은 순서/.test(why.join()))l=best(l);
- const f=l[0],hit=key?f.menu.find(m=>key(m)&&m[1]):cap||/낮은/.test(why.join())?f.menu[Object.keys(order(f,n))[0]]:null;
- return say(`${why.length?why.join(", "):"별점이 높은 순서"}로 찾아봤어. 나라면 ${jo(f.n,"을","를")} 먼저 가 볼래. ${hit?`${hit[0]} ${won(hit[1])}`:f.f}.`,l,{n})}
+ const pickM=s=>{const k=key?s.menu.find(m=>key(m)&&m[1]):null;if(k)return[...k,1];if(cap||/낮은/.test(why.join())){const o=Object.keys(order(s,n))[0];if(o!==undefined&&s.menu[o])return s.menu[o]}return s.m&&s.m[0]&&s.m[0][1]?s.m[0]:s.menu.find(m=>m[1])};
+ const lines=l.slice(0,3).map((s,i)=>{const m=pickM(s);return `${i?"":"나라면 먼저 "}${s.n}! ${m?`'${m[0]}'(${won(m[1])})${m[2]===1?" 있어.":"가 대표 메뉴고,"} `:""}${s.f}.`});
+ const wt=why.length?why.join(", "):"별점이 높은 순서",lc=wt.replace(/'/g,"").slice(-1).charCodeAt(0)-44032;return say(`${wt}${lc>=0&&lc%28&&lc%28!==8?"으로":"로"} 찾아봤어. ${lines.join(" ")}`,l,{n})}
 function chat(on){const c=$("#chat");if(c.hidden===!on)return;c.hidden=!on;document.body.classList.toggle("chatting",on);if(on){if(!$("#log").children.length){talk("안녕! 오늘은 뭐가 먹고 싶어? 메뉴나 예산을 말해 주면 찾아 줄게.");chips()}$("#askq").focus({preventScroll:true})}}
 const chips=()=>$("#chips").innerHTML=ASKS.map(t=>`<button type="button">${t}</button>`).join("");
 const cards=(a)=>`<div class="hits">${a.ids.map(i=>byId[i]).map(s=>`<button type="button" data-id="${s.id}" style="--c:${CATS[s.c]}"><i>${hero(s)?`<img src="${hero(s)}" alt="">`:g(D[s.m[0][2]])}</i><span><b>${s.n}</b><small><span class="star">★</span> ${rt(s)}&ensp;${s.dist}m${s.menu.length&&s.id!==755307114?`&ensp;한 명 약 ${won(each(s,a.n||2))}`:""}</small></span></button>`).join("")}${a.course>=0?`<button type="button" data-course="${a.course}" style="--c:#6B3FA0"><i></i><span><b>지도에서 코스 보기</b></span></button>`:""}</div>`;
