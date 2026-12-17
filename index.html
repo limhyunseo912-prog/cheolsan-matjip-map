@@ -60,7 +60,7 @@ button:active{transform:scale(.97)}
 .cats::-webkit-scrollbar{display:none}
 .cats button{flex:none;width:70px;display:grid;justify-items:center;transition:transform 160ms var(--out)}
 .cats i{width:60px;height:60px;border-radius:50%;background:var(--c);border:4px solid #fff;display:grid;place-items:center;overflow:hidden;box-shadow:var(--lift);transition:transform 220ms var(--out)}
-.cats svg{width:43px;height:43px}.cats .all{font:400 23px/1 var(--sign);color:#fff}
+.cats svg{width:43px;height:43px}.cats i:has(img){border-color:var(--c);border-width:3px}.cats i img{width:100%;height:100%;object-fit:cover;transform:scale(1.32)}.cats .all{font:400 23px/1 var(--sign);color:#fff}
 .cats span{margin-top:-9px;position:relative;background:#fff;font:400 17px/1 var(--sign);padding:5px 10px 4px;border-radius:5px;box-shadow:0 1px 4px rgb(16 50 60/.3);transition:background-color 160ms ease,color 160ms ease}
 .cats [aria-pressed=true] i{transform:scale(1.1)}
 .cats [aria-pressed=true] span{background:var(--c);color:#fff}
@@ -845,6 +845,17 @@ const ASKS=["별점 제일 높은 곳은?","만 원으로 뭐 먹지?","매콤�
 const jo=(n,p,q)=>{const c=n.charCodeAt(n.length-1)-44032;return n+(c>=0&&c%28?p:q)};
 function answer(raw){const q=raw.replace(/\s/g,"").toLowerCase(),has=r=>r.test(q),best=l=>[...l].sort((a,b)=>(b.r-a.r)||b.v-a.v),say=(t,l=[],x={})=>({t,ids:l.slice(0,3).map(s=>s.id),...x});
  if(!q)return say("궁금한 걸 적어 줘.");
+ const food=/먹|메뉴|맛집|가격|얼마|추천|김밥|떡볶|피자|커피|카페|빵|국밥|라멘|초밥|고기|디저트|코스/.test(q);
+ if(has(/철산역|철산동|광명/)&&has(/어디|위치|몇호선|무슨역|어떤곳|뭐있|소개/)||has(/몇호선|무슨노선/))return say(`철산역은 경기도 광명시 철산동에 있는 서울 지하철 7호선 역이야. 광명시청이 가까이 있고, 이 지도는 역에서 걸어갈 만한 거리(대부분 400m 안)의 맛집 ${S.length}곳을 모았어.`);
+ if(!food&&has(/여기뭐|뭐하는|무슨사이트|이거뭐|이지도|무슨지도|뭐야이거|사이트|이앱/))return say(`여기는 철산역 둘레 맛집 ${S.length}곳을 3D 지도 한 장에 모은 안내도야. 별점, 실제 후기, 전체 메뉴, 인원수에 맞춘 예상 가격, 추천 코스 ${COURSES.length}개를 볼 수 있어. 수업 과제로 만든 지도라 가게와는 관계없어.`);
+ if(!food&&has(/어떻게써|사용법|쓰는법|어떻게해|방법|도움말|기능/))return say("지도나 목록에서 가게를 누르면 내가 걸어가서 가게 화면을 열어 줘. 걷는 게 싫으면 왼쪽 아래 '먹탐이 걷기' 버튼을 꺼. 가게 화면에서 인원수를 고르고 '예상 가격 보기'를 누르면 총 가격이 나오고, '추천 코스'를 누르면 길이 보라색으로 그려져.");
+ if(!food&&has(/누구|너는|이름|먹탐/))return say("나는 먹탐이! 철산역 맛집을 찾아다니는 탐구자야. 뭘 먹을지 고민되면 메뉴, 예산, 인원수를 말해 줘.");
+ if(has(/출처|자료|어디서|기준|믿을|정확/))return say("별점, 후기, 메뉴, 가격은 2026년 12월 17일에 카카오맵에서 본 거야. 지도 모양은 OpenStreetMap 자료로 그렸어. 시간이 지나면 바뀔 수 있으니 가게 화면의 카카오맵에서 한 번 더 확인해 줘.");
+ if(has(/걷기|걸어가|느려|기다리|바로열/))return say("왼쪽 아래 '먹탐이 걷기' 버튼을 누르면 걷지 않고 바로 가게 화면이 떠. 걷는 중에 화면을 한 번 눌러도 바로 들어가.");
+ if(has(/가는길|어떻게가|지하철|버스|교통|주차장/))return say("지하철 7호선 철산역에서 내리면 돼. 가게까지 가는 길은 가게 화면의 '거리뷰'나 카카오맵 '도착' 버튼으로 볼 수 있어.");
+ if(has(/늦게|밤에|새벽|야식|24시|심야/)){const l=S.filter(s=>/새벽|밤|자정|12시/.test(s.f));if(l.length)return say("늦게까지 여는 곳으로 알려진 가게야. 정확한 시간은 카카오맵에서 확인해 줘.",best(l))}
+ if(has(/노래|음악|영화|드라마|게임|공부|숙제|주식|뉴스/)&&!/먹|메뉴|맛집|김밥|떡볶|피자|커피|빵|국밥|라멘|초밥|고기|디저트/.test(q))return say(`그건 내가 잘 몰라. 나는 철산역 먹을거리 전문이거든! 대신 별점이 가장 높은 ${best(S)[0].n} 어때?`,best(S));
+ if(has(/날씨|비와|더워|추워/)&&!food)return say("날씨는 내가 볼 수 없어. 대신 추운 날엔 국물, 더운 날엔 빙수나 냉면 어때? '뜨끈한 국물'이나 '시원한 거'라고 물어봐 줘.");
  const nm=S.filter(s=>{const n=s.n.replace(/\s|2호점|훠궈성|커피바|마라탕$/g,"").toLowerCase();return n.length>1&&q.includes(n)}).sort((a,b)=>b.n.length-a.n.length)[0];
  if(nm){if(has(/영업|몇시|열어|닫|휴무|주차|전화|예약/))return say(`${nm.n}의 영업시간이나 예약 정보는 자주 바뀌어서 따로 적어 두지 않았어. 가게 화면에 뜨는 카카오맵에서 '홈'을 누르면 볼 수 있어.`,[nm]);
   const m=nm.menu.find(x=>{const w=x[0].replace(/\s|\(.*/g,"").toLowerCase();return w.length>1&&q.includes(w)});if(m&&m[1])return say(`${nm.n}의 ${m[0]} 가격은 ${won(m[1])}이야.`,[nm]);
@@ -859,7 +870,7 @@ function answer(raw){const q=raw.replace(/\s/g,"").toLowerCase(),has=r=>r.test(q
  const n=has(/혼자|1명|한명/)?1:has(/셋|3명|세명/)?3:has(/넷|4명|네명|가족/)?4:2,ms=q.match(/(\d+)만(\d)?천?원?|(\d+)천원|(\d{4,6})원?|(이|삼|사|오)?만원/),cap=ms?(ms[1]?+ms[1]*1e4+(+ms[2]||0)*1e3:ms[3]?+ms[3]*1e3:ms[4]?+ms[4]:({이:2,삼:3,사:4,오:5}[ms[5]]||1)*1e4):0;
  if(cap){if(!cs&&!word)l=l.filter(s=>s.c!=="카페"&&s.c!=="디저트");l=l.filter(s=>s.menu.length&&s.id!==755307114&&each(s,n)<=cap);why.push(`한 명 ${won(cap)} 이하`)}else if(has(/싼|저렴|가성비|가격낮/)){l=[...l].filter(s=>s.menu.length&&s.id!==755307114).sort((a,b)=>each(a,n)-each(b,n));why.push("가격이 낮은 순서")}
  const near=has(/가까|근처|바로앞/),rnd=has(/아무|랜덤|골라/),top=has(/별점|평점|높|맛있|추천|최고|인기|유명|뭐먹|배고/);
- if(!why.length&&!near&&!rnd&&!top)return has(/안녕|하이|반가/)?say("안녕! 오늘은 뭐가 먹고 싶어?"):has(/고마|감사/)?say("맛있게 먹고 와!"):say("나는 철산역 음식 이야기만 할 수 있어. 메뉴 이름, 예산, 음식 종류로 물어봐 줄래?");
+ if(!why.length&&!near&&!rnd&&!top)return has(/안녕|하이|반가/)?say("안녕! 오늘은 뭐가 먹고 싶어?"):has(/고마|감사/)?say("맛있게 먹고 와!"):say(`그건 내가 정확히는 몰라. 대신 별점이 가장 높은 ${best(S)[0].n} 어때? 메뉴 이름, 예산, 인원수, 음식 종류로 물어보면 더 잘 찾아 줄게.`,best(S));
  if(!l.length)return say(`${why.join(", ")} 조건에 맞는 가게는 아직 못 찾았어. 조건을 조금 바꿔 볼래?`);
  if(rnd){const s=l[Math.random()*l.length|0];return say(`오늘은 ${s.n} 어때? ${s.f}.`,[s])}
  if(near){l=[...l].sort((a,b)=>a.dist-b.dist);why.push("역에서 가까운 순서")}else if(!/낮은 순서/.test(why.join()))l=best(l);
@@ -894,7 +905,8 @@ const walkOn=()=>{try{return localStorage.getItem("cheolsan-walk")!=="0"}catch{r
 function openShop(id){const s=byId[id];if(!s||sel)return;chat(false);back=document.activeElement;sel=id;fill(s);shownSum=0;total(s,false);history.replaceState(null,"","#"+id);const pop=()=>{if(sel!==id)return;const e=$("#shop"),q=R3?R3.screen(id):[innerWidth/2,innerHeight/2],b=e.getBoundingClientRect();e.style.transformOrigin=`${q[0]-innerWidth/2+e.offsetWidth/2}px ${q[1]-innerHeight/2+e.offsetHeight/2}px`;document.body.classList.add("has");e.classList.add("show");$$(".ui,#world").forEach(x=>x.inert=true);$("#sname").focus({preventScroll:true});setTimeout(()=>sel===id&&$("#shop").classList.contains("show")&&R3?.pause(true),600)};if(R3&&!walkOn()){R3.focus?R3.focus(id,pop):pop()}else if(R3){const w=$("#walking");w.innerHTML=`${s.n}${/[가-힣]$/.test(s.n)&&(s.n.charCodeAt(s.n.length-1)-44032)%28&&(s.n.charCodeAt(s.n.length-1)-44032)%28!==8?"으로":"로"} 가는 중<small>화면을 누르면 바로 들어가요 · 아래 버튼으로 걷기를 끌 수 있어요</small>`;w.hidden=reduce;document.body.classList.add("going");let did=false;const arrive=()=>{if(did)return;did=true;w.hidden=true;document.body.classList.remove("going");pop()};R3.visit(id,arrive);setTimeout(arrive,13500)}else pop()}
 function closeShop(){if(!sel||!$("#shop").classList.contains("show"))return;sel=null;$$(".ui,#world").forEach(x=>x.inert=false);document.body.classList.remove("has");$("#shop").classList.remove("show");$("#media").innerHTML="";history.replaceState(null,"",location.pathname+location.search);if(back&&back.isConnected)back.focus({preventScroll:true});R3?.pause(false);R3?.back()}
 $("#x").onclick=closeShop;addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#open").hidden){if(seen())enter()}else if(document.body.classList.contains("going"))R3?.hurry();else if(!$("#chat").hidden)chat(false);else closeShop()}if(e.key==="Tab"&&sel){const f=[...$$("#shop button:not(:disabled),#shop a")],a=document.activeElement;if(e.shiftKey&&(a===f[0]||a.id==="sname")){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.at(-1)){e.preventDefault();f[0].focus()}}});
-$("#cats").innerHTML=["전체",...Object.keys(CATS)].map(c=>{const i={한식:"bibim",중식:"jjajang",일식:"sushi",양식:"pizza",분식:"tteok",카페:"latte",디저트:"cake"}[c];return `<button type="button" data-c="${c}" aria-pressed="${c===cat}" style="--c:${CATS[c]||"var(--ink)"}"><i>${i?g(D[i]):`<b class="all">${S.length}</b>`}</i><span>${c}</span></button>`}).join("");
+const CI={한식:"2023402835|얼큰순대국",중식:"11894554|손짜장",일식:"1422373857|스페셜초밥11PS",양식:"1685312433|마르게리따",분식:"1555521224|떡볶이",카페:"881640215|카페라떼",디저트:"576184411|딸기 크림파이"};
+$("#cats").innerHTML=["전체",...Object.keys(CATS)].map(c=>{const i={한식:"bibim",중식:"jjajang",일식:"sushi",양식:"pizza",분식:"tteok",카페:"latte",디저트:"cake"}[c];return `<button type="button" data-c="${c}" aria-pressed="${c===cat}" style="--c:${CATS[c]||"var(--ink)"}"><i>${CI[c]&&IMG.m[CI[c]]?`<img src="${IMG.m[CI[c]]}" alt="">`:i?g(D[i]):`<b class="all">${S.length}</b>`}</i><span>${c}</span></button>`}).join("");
 const apply=()=>{list();$("#shops").scrollTo(0,0);R3?.filter(new Set(view().map(s=>s.id)))};
 const setCat=c=>{cat=c;$$("#cats button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===c))};
 const mode=on=>{$("#courses").hidden=!on;$("#shops").hidden=on;$("#sort").parentElement.hidden=on;$("#count").setAttribute("aria-pressed",!on);$("#bcourse").setAttribute("aria-pressed",on);if(!on&&course>=0){course=-1;courses();R3?.course(-1);apply();R3?.home()}};
