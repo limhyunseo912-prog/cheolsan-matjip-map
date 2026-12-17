@@ -279,6 +279,10 @@ li.in{background:linear-gradient(90deg,transparent,var(--soft) 12%)}
 #walkt[aria-pressed=false]{background:var(--ink);color:#fff}
 .stops .meta{opacity:.7}
 .ch .grp{font-weight:700}
+/* 작은 간판 이름표 */
+.tag b{font-size:15px;-webkit-text-stroke-width:3px;letter-spacing:.2px}.tag i{font-size:10px;padding:2px 5px;border-width:1.5px}.tag{gap:3px;min-height:26px}
+.tag:hover b,.tag:focus-visible b,.tag.on b{font-size:18px}.mine b{font-size:17px}
+@media(max-width:860px){.tag b{font-size:13px}.tag:hover b,.tag.on b{font-size:16px}}
 </style>
 </head>
 <body>
