@@ -593,6 +593,38 @@ D.store=o=>{table.material.map=pave;table.material.needsUpdate=true;const W=3.4,
  return Hh};
 
 
+/* ── 지도 지붕용으로 다듬은 요리: 훠궈, 양갈비 그릴, 초밥 ── */
+const brothTex=(base,dots,flake)=>tex((x,n)=>{x.fillStyle=base;x.fillRect(0,0,n,n);for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${rr(.04,.12)})`;x.beginPath();x.arc(rnd()*n,rnd()*n,rr(6,22),0,7);x.fill()}for(let i=0;i<dots;i++){x.fillStyle=`rgba(${flake?"255,150,40":"255,230,170"},${rr(.3,.6)})`;x.beginPath();x.arc(rnd()*n,rnd()*n,rr(2,7),0,7);x.fill()}if(flake)for(let i=0;i<220;i++){x.fillStyle=pick(["#7A1208","#A0180C","#5A0E06"]);x.fillRect(rnd()*n,rnd()*n,rr(2,5),rr(1,3))}},256);
+D.hotpot=o=>{add(lathe([[0,0],[1.1,0],[1.22,.5],[1.17,.53],[1.06,.07],[0,.07]]),M("#C9CED2",{m:.9,r:.22}),0,0,0);[-1,1].forEach(s=>add(new T.TorusGeometry(.16,.04,8,16,Math.PI),M("#B8BEC2",{m:.9,r:.25}),s*1.26,.42,0,0,s>0?Math.PI/2:-Math.PI/2,0));
+ if(o.half){const red=new T.CircleGeometry(1.06,48,0,Math.PI),wh=new T.CircleGeometry(1.06,48,Math.PI,Math.PI);add(red,M("#ffffff",{map:brothTex("#B3261A",60,1),r:.12,cc:1}),0,.42,0,-Math.PI/2);add(wh,M("#ffffff",{map:brothTex("#EFE2C4",40,0),r:.12,cc:1}),0,.42,0,-Math.PI/2);add(new T.BoxGeometry(2.12,.14,.05),M("#C9CED2",{m:.9,r:.22}),0,.45,0);
+  /* 빨간 국물 쪽: 말린 소고기, 고추, 청경채 */
+  for(let i=0;i<6;i++){const a=-Math.PI*(.12+.76*i/5),q=.55+rr(-.08,.1);const g=new T.TorusGeometry(.16,.07,8,16,Math.PI*1.4);paint(g,["#B8463A","#E8A09A","#C85A4E","#F2C8C0"],14);add(g,VC({r:.4,cc:.5}),Math.cos(a)*q,.45,Math.sin(a)*q,Math.PI/2+rr(-.3,.3),rnd()*6,0)}
+  for(let i=0;i<7;i++){const a=-rr(.2,2.9),q=rr(.2,.85);chili(Math.cos(a)*q,.44,Math.sin(a)*q,i%3?"#D8261C":"#2E7D22")}
+  for(let i=0;i<3;i++){const a=-rr(.6,2.5),q=rr(.25,.5);leaf(Math.cos(a)*q,.44,Math.sin(a)*q,.3,"#5E9A33")}
+  /* 하얀 국물 쪽: 배추, 버섯, 두부, 팽이버섯 */
+  for(let i=0;i<3;i++){const a=rr(.4,2.7),q=rr(.35,.75);const l=leaf(Math.cos(a)*q,.45,Math.sin(a)*q,.38,"#E9F0D2");l.scale.set(1.3,1,1)}
+  for(let i=0;i<3;i++){const a=rr(.3,2.8),q=rr(.4,.85);mush(Math.cos(a)*q,.47,Math.sin(a)*q,"#7A5638")}
+  for(let i=0;i<3;i++){const a=rr(.5,2.6),q=rr(.25,.6);add(new RoundedBoxGeometry(.22,.16,.22,3,.03),M("#FFF8E8",{r:.55,sh:.4}),Math.cos(a)*q,.43,Math.sin(a)*q,0,rnd()*6,0)}
+  enoki(.15,.47,.55);scallion(.9,.47,26);scat(new T.SphereGeometry(.03,8,6),["#D8261C"],14,(i,d)=>{const a=rr(.3,2.8),q=rr(.2,.9);d.position.set(Math.cos(a)*q,.45,Math.sin(a)*q)},{r:.3,cc:1})}
+ else{broth(1.06,.42,o.c||"#E9D3A8",o.b||{light:1});(o.tops||[]).forEach(t=>TOP[t]?.(.42,o))}return .45};
+D.grill=o=>{add(lathe([[0,0],[1.08,0],[1.18,.2],[1.12,.23],[1.02,.06],[0,.06]]),M("#2B2B2D",{m:.6,r:.45}),0,0,0);
+ add(new T.RingGeometry(.8,1.02,40),new T.MeshBasicMaterial({color:"#FF7A1E",side:T.DoubleSide}),0,.12,0,-Math.PI/2);
+ for(let i=-6;i<=6;i++)add(new T.CylinderGeometry(.018,.018,2*Math.sqrt(Math.max(.01,1.05*1.05-(i*.15)**2)),6),M("#9A9A96",{m:.9,r:.3}),0,.24,i*.15,0,0,Math.PI/2);
+ const n=o.n||4;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.4,x=Math.cos(a)*.5,z=Math.sin(a)*.5,grp=new T.Group();grp.position.set(x,.3,z);grp.rotation.y=-a;G.add(grp);
+  const g=lump(.26,.12,3,4,[1.55,.5,1]);paint(g,["#6E3018","#8E4426","#B86A40","#4E200E"],5);add(g,VC({r:.45,cc:.6,b:.02}),0,0,0,0,0,0,1,grp);
+  for(let k=-1;k<=1;k++)add(new T.BoxGeometry(.05,.03,.42),M("#2A120A",{r:.8}),k*.14,.12,0,0,0,0,1,grp);
+  if(o.kind==="chop"){add(new T.CapsuleGeometry(.04,.34,4,8),M("#F2E6D0",{r:.4,cc:.4}),.5,.02,0,0,0,Math.PI/2,1,grp);add(new T.SphereGeometry(.06,10,8),M("#F2E6D0",{r:.4}),.7,.02,0,0,0,0,1,grp)}}
+ for(let i=0;i<2;i++){const p=new T.CapsuleGeometry(.07,.4,4,10);paint(p,["#3E8A2A","#2E6A1E","#5AA23A"],8);add(p,VC({r:.3,cc:.8}),rr(-.2,.2),.32,(i?1:-1)*.1,0,rnd()*6,Math.PI/2)}
+ for(let i=0;i<4;i++){const a=rnd()*7,q=rr(.15,.3);add(new T.SphereGeometry(.07,12,8),M("#F3E2B4",{r:.4,cc:.5}),Math.cos(a)*q,.3,Math.sin(a)*q,0,0,0,[1,.75,1.3])}
+ ring(3,.85,.3,(x,y,z)=>add(new T.SphereGeometry(.08,12,10),M("#D2261C",{r:.2,cc:1}),x,y,z));return .3};
+const FISH2={salmon:["#F07A3E","#FF9A60","#F06A30"],tuna:["#A8182A","#C82A3A","#8E1020"],white:["#F4E4DC","#FBF0EA","#E9CFC4"],ywt:["#EFB8A8","#F7D0C4","#E09888"],eel:["#4A2810","#6E3E18","#2E1808"],egg:["#F6C030","#F9D560"],shrimp:["#FF8A5A","#FFE2D4","#FF7040"],squid:["#F6F1EA","#FFFFFF"],scallop:["#F2E6D2","#FFF4E4"],fugu:["#F4F2EC","#FFFFFF"]};
+const neta2=(x,y,z,f,ry)=>{const g=new RoundedBoxGeometry(.5,.07,.26,4,.035),p=g.attributes.position;for(let i=0;i<p.count;i++){const px=p.getX(i);p.setY(i,p.getY(i)-.06*px*px*4)}g.computeVertexNormals();paint(g,FISH2[f]||FISH2.white,7);const c=g.attributes.color;if(f==="salmon"||f==="ywt"||f==="shrimp")for(let i=0;i<p.count;i++)if(Math.sin(p.getX(i)*34+p.getZ(i)*12)>.8)c.setXYZ(i,1,.93,.86);return add(g,VC({r:.42,cc:.3}),x,y,z,0,ry,0)};
+D.sushi=o=>{const H=o.board?board("#B8865A",2.7,1.5):plate(o.v||"black",1.3);const list=o.list.map((f,i)=>f==="white"&&i%2?"ywt":f==="squid"?"shrimp":f==="scallop"?"salmon":f),n=list.length,cols=o.cols||Math.min(6,n);
+ list.forEach((f,i)=>{const row=Math.floor(i/cols),c=i%cols,x=(c-(cols-1)/2)*.36,z=(row-(Math.ceil(n/cols)-1)/2)*.46,ry=.15;const b=lump(.2,.06,4,4,[1,.55,.6]);paint(b,["#FBF8F0","#F1ECDD","#FFFFFF"],12);add(b,VC({r:.9,b:.05}),x,H+.1,z,0,ry,0);
+  if(f==="roe"){add(new T.CylinderGeometry(.15,.15,.2,20),M("#17221A",{r:.5}),x,H+.12,z);scat(new T.SphereGeometry(.03,8,6),["#F48A2C","#F9A54A"],40,(k,d)=>d.position.set(x+rr(-.1,.1),H+.24,z+rr(-.1,.1)),{r:.12,cc:1})}
+  else{neta2(x,H+.22,z,f,ry);if(f==="eel"||f==="egg")add(new T.BoxGeometry(.07,.012,.3),M("#18231A"),x,H+.27,z,0,ry,0);if(f==="eel")add(new T.BoxGeometry(.4,.01,.2),M("#3A1A08",{r:.1,cc:1,op:.6}),x,H+.27,z,0,ry,0)}});
+ blob(.16,["#F7C2B4","#FBDCD0"],{r:.4,cc:.5},.95,H+.07,.45,[1.3,.45,1]);blob(.08,["#8CBF3A","#A8D24A"],{r:.6},1.02,H+.07,.15,[1,.7,1]);leaf(-.95,H+.04,.4,.3,"#3E7A2A");return H};
+
 /* 메뉴 이름 → 어떤 요리를 어떻게 담을지 */
 const has=(n,r)=>r.test(n);
 const KIMBAP={야채:["#F2C230","#E8732A","#3E8A2E","#E59A97","#F7E27A"],김치:["#C9361E","#F2C230","#3E8A2E","#E59A97","#F7E27A"],참치:["#EFE2C0","#F2C230","#3E8A2E","#E8732A","#7FB84A"],치즈:["#FFD54A","#F2C230","#3E8A2E","#E8732A","#E59A97"],양파:["#F3EEDC","#F2C230","#3E8A2E","#E8732A","#C9A87A"],샐러드:["#7FB84A","#F2C230","#E8732A","#FFFFFF","#A8D06A"],돈까스:["#B8732E","#F2C230","#3E8A2E","#E8732A","#7FB84A"],날치알:["#F48A2C","#F2C230","#3E8A2E","#FFFFFF","#E8732A"],멸추:["#9A9A8A","#3F8A2A","#F2C230","#E8732A","#3E8A2E"],제육:["#C8361E","#F2C230","#3E8A2E","#E8732A","#7FB84A"],새우:["#F57E5A","#F2C230","#3E8A2E","#E8732A","#FFFFFF"],소고기:["#6B3A2A","#F2C230","#3E8A2E","#E8732A","#E59A97"],고추:["#3F8A2A","#EFE2C0","#F2C230","#E8732A","#C8161D"],크래미:["#F06A5A","#FFFFFF","#F2C230","#3E8A2E","#F7E27A"],진미채:["#C8361E","#E8A060","#F2C230","#3E8A2E","#7FB84A"],할라피뇨:["#5A9A2A","#EFE2C0","#F2C230","#E8732A","#3E8A2E"],햄치즈:["#E59A97","#FFD54A","#F2C230","#3E8A2E","#E8732A"],모듬:["#E59A97","#F2C230","#E8732A","#C9361E","#3E8A2E"]};
@@ -787,7 +819,7 @@ const pick2=(n,a)=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))%9973;retur
 /* 가게 대표 사진 */
 const HERO={276604125:"부드러운 양갈비",16514693:"사시미 코스A",1551854371:"두부명이보쌈(대)",2023402835:"얼큰순대국",755307114:"마라탕",165627481:"샤부무한리필 (1인)",11894554:"손짜장",232629005:"양꼬치",1401521003:"매운 차슈 라멘",1422373857:"스페셜초밥11PS",860152957:"448돈까스",517643123:"디너 오마카세",1685312433:"모르따델라 부라따",1815236138:"슈퍼 콤비네이션 (P)",1822339698:"스테이크",27290024:"꽃게 새우 로제 파스타",20126525:"김밥",1555521224:"떡볶이",16690371:"야채김밥",17789793:"계란말이 김밥 1인분",165947191:"딸기레몬에이드",1315752281:"카푸치노",2147162723:"블루베리베이글",881640215:"아인슈페너 블랙",1406382707:"양와빙수",576184411:"오리지날 사과파이",652788577:"크루아상",14918349:"소세지빵",1115067939:"크림라떼"};
 
-window.DISH={HERO,spec,build(kind,o,sd){const g=new T.Group();G=g;seed=sd;rnd();try{D[kind](o)}catch(e){console.warn("dish",kind,e)}g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=false}});return g}};
+window.DISH={Room:RoomEnvironment,HERO,spec,build(kind,o,sd){const g=new T.Group();G=g;seed=sd;rnd();try{D[kind](o)}catch(e){console.warn("dish",kind,e)}g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=false}});return g}};
 </script>
 <script type="module">
 import * as T from "three";
@@ -1140,7 +1172,7 @@ function build3D(){
   const q=new T.BufferGeometry();q.setAttribute("position",new T.Float32BufferAttribute(v,3));q.setAttribute("uv",new T.Float32BufferAttribute(uv,2));q.setIndex(ix);q.computeVertexNormals();const body=add(q,facade(kind,wall,win),0,0,0,g0);
   add(flat(p.map(a=>[a[0]*.95,a[1]*.95]),0,H0),"#34505A",0,0,0,g0);add(flat(p.map(a=>[a[0]*1.09,a[1]*1.09]),H0-1.6,1.9),awn,0,0,0,g0);add(flat(p.map(a=>[a[0]*1.03,a[1]*1.03]),H,1.8),"#FFFDF5",0,0,0,g0);add(flat(p.map(a=>[a[0]*.9,a[1]*.9]),H+1.8,.3),wall,0,0,0,g0);add(flat(p.map(a=>[a[0]*1.22,a[1]*1.22]),0,1.6),"#E9E4D2",0,0,0,g0,false);
   g0.position.set(cx,0,cz);scene.add(g0);g0.userData={ids,foods:[]};
- const dish3d=s=>{const K=window.DISH;if(!K)return null;try{const n=K.HERO[s.id];const sp=n&&K.spec(n,s);if(!sp)return null;let hh=0;for(const ch of n+s.id)hh=(hh*31+ch.charCodeAt(0))%2147483646;const g=K.build(sp[0],sp[1],hh+1),ref=food(s.m[0][2],CATS[s.c]),b1=new T.Box3().setFromObject(ref),b2=new T.Box3().setFromObject(g),w1=Math.max(b1.max.x-b1.min.x,b1.max.z-b1.min.z),w2=Math.max(b2.max.x-b2.min.x,b2.max.z-b2.min.z)||1,k=w1/w2*1.08,wrap=new T.Group();g.scale.setScalar(k);g.position.y=-b2.min.y*k;wrap.add(g);return wrap}catch(e){console.warn(e);return null}};
+ const dish3d=s=>{const K=window.DISH;if(!K)return null;try{const n=K.HERO[s.id];const sp=n&&K.spec(n,s);if(!sp)return null;let hh=0;for(const ch of n+s.id)hh=(hh*31+ch.charCodeAt(0))%2147483646;if(!scene.environment){const pm=new T.PMREMGenerator(r);scene.environment=pm.fromScene(new K.Room(),.04).texture;scene.environmentIntensity=.38}const g=K.build(sp[0],sp[1],hh+1),ref=food(s.m[0][2],CATS[s.c]),b1=new T.Box3().setFromObject(ref),b2=new T.Box3().setFromObject(g),w1=Math.max(b1.max.x-b1.min.x,b1.max.z-b1.min.z),w2=Math.max(b2.max.x-b2.min.x,b2.max.z-b2.min.z)||1,k=w1/w2*1.08,wrap=new T.Group();g.scale.setScalar(k);g.position.y=-b2.min.y*k;wrap.add(g);return wrap}catch(e){console.warn(e);return null}};
   ids.forEach((id,n)=>{const s=byId[id],f=dish3d(s)||food(s.m[0][2],CATS[s.c]),k=ids.length;f.scale.setScalar(k>1?1.5:2);const ox=k===1?0:(n-(k-1)/2)*30;f.position.set(ox,H+2.2,k===3&&n===1?-15:k>1?5:0);g0.add(f);f.traverse(m=>{m.userData.id=id});anchors[id]={pos:new T.Vector3(cx+ox,H+40+(k===3&&n===1?14:0),cz),c:[cx,H*.55,cz],f,y:f.position.y}});
   g0.traverse(m=>{if(m.isMesh){m.userData.id??=ids[0];hits.push(m)}})});
 
