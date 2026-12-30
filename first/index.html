@@ -624,6 +624,14 @@ D.sushi=o=>{const H=o.board?board("#B8865A",2.7,1.5):plate(o.v||"black",1.3);con
   if(f==="roe"){add(new T.CylinderGeometry(.15,.15,.2,20),M("#17221A",{r:.5}),x,H+.12,z);scat(new T.SphereGeometry(.03,8,6),["#F48A2C","#F9A54A"],40,(k,d)=>d.position.set(x+rr(-.1,.1),H+.24,z+rr(-.1,.1)),{r:.12,cc:1})}
   else{neta2(x,H+.22,z,f,ry);if(f==="eel"||f==="egg")add(new T.BoxGeometry(.07,.012,.3),M("#18231A"),x,H+.27,z,0,ry,0);if(f==="eel")add(new T.BoxGeometry(.4,.01,.2),M("#3A1A08",{r:.1,cc:1,op:.6}),x,H+.27,z,0,ry,0)}});
  blob(.16,["#F7C2B4","#FBDCD0"],{r:.4,cc:.5},.95,H+.07,.45,[1.3,.45,1]);blob(.08,["#8CBF3A","#A8D24A"],{r:.6},1.02,H+.07,.15,[1,.7,1]);leaf(-.95,H+.04,.4,.3,"#3E7A2A");return H};
+/* 초밥 v3: 나무 게타 위에 두 줄, 생선이 밥을 감싸듯 휘어짐 */
+const neta3=(x,y,z,f)=>{const g=new T.SphereGeometry(.5,28,12),p=g.attributes.position;for(let i=0;i<p.count;i++){let px=p.getX(i)*.62,py=p.getY(i)*.11,pz=p.getZ(i)*.3;if(py<0)py*=.25;py-=.28*px*px;p.setXYZ(i,px,py,pz)}g.computeVertexNormals();paint(g,FISH2[f]||FISH2.white,6);const c=g.attributes.color;const st=f==="salmon"||f==="shrimp"||f==="ywt"||f==="white"||f==="fugu";if(st)for(let i=0;i<p.count;i++)if(Math.sin((p.getX(i)+p.getZ(i)*.6)*30)>.75){const k=f==="white"||f==="fugu"?.92:1;c.setXYZ(i,k,.95*k,.9*k)}return add(g,VC({r:.35,cc:.6}),x,y,z,0,.08,0)};
+D.sushi=o=>{const list=o.list.map((f,i)=>f==="squid"?"shrimp":f==="scallop"?"salmon":f==="white"?(i%2?"ywt":"tuna"):f),n=list.length,cols=Math.min(o.cols||Math.ceil(n/2),8),rows=Math.ceil(n/cols),W=cols*.46+.5,Dp=rows*.5+.45;
+ const wood=M("#7A4A26",{r:.55,cc:.3,b:.2});add(new RoundedBoxGeometry(W,.14,Dp,4,.04),wood,0,.43,0);add(new RoundedBoxGeometry(W+.04,.03,Dp+.04,2,.01),M("#1E1410",{r:.4}),0,.36,0);[-1,1].forEach(s=>add(new T.BoxGeometry(.16,.36,Dp*.9),M("#5A3418",{r:.7}),s*(W/2-.3),.18,0));const H=.5;
+ list.forEach((f,i)=>{const row=Math.floor(i/cols),c=i%cols,x=(c-(cols-1)/2)*.46,z=(row-(rows-1)/2)*.5;const b=lump(.2,.05,4,4,[1.35,.55,.75]);paint(b,["#FBF8F0","#F1ECDD","#FFFFFF"],12);add(b,VC({r:.9,b:.05}),x,H+.1,z);
+  if(f==="roe"){add(new T.CylinderGeometry(.17,.17,.24,24,1,true),M("#1A2A1E",{r:.5,ds:1}),x,H+.14,z);scat(new T.SphereGeometry(.035,8,6),["#F48A2C","#F9A54A","#E8701C"],36,(k,d)=>d.position.set(x+rr(-.12,.12),H+.27,z+rr(-.12,.12)),{r:.1,cc:1})}
+  else{neta3(x,H+.25,z,f);if(f==="eel"||f==="egg")add(new T.BoxGeometry(.08,.02,.31),M("#18231A",{r:.6}),x,H+.29,z);if(f==="eel")scat(new T.SphereGeometry(.015,6,4),["#F2E6C8"],8,(k,d)=>d.position.set(x+rr(-.2,.2),H+.31,z+rr(-.08,.08)))}});
+ const ex=W/2-.18;blob(.13,["#F7C2B4","#FBDCD0"],{r:.4,cc:.5},ex,H+.06,-Dp/2+.18,[1.3,.5,1]);blob(.07,["#8CBF3A","#A8D24A"],{r:.6},ex,H+.06,Dp/2-.18,[1,.7,1]);return H};
 
 /* 메뉴 이름 → 어떤 요리를 어떻게 담을지 */
 const has=(n,r)=>r.test(n);
